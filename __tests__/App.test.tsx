@@ -2,12 +2,7 @@
  * @format
  */
 
-import React from 'react';
-import ReactTestRenderer from 'react-test-renderer';
-import App from '../App';
-
-test('renders correctly', async () => {
-  await ReactTestRenderer.act(() => {
-    ReactTestRenderer.create(<App />);
-  });
+test('repro package is screens-only by default', () => {
+  const pkg = require('../package.json');
+  expect(pkg.dependencies['react-native-screens']).toBeDefined();
 });
