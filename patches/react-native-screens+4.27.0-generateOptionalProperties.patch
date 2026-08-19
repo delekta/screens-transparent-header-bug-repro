@@ -1,0 +1,22 @@
+diff --git a/src/fabric/ScreenStackHeaderConfigNativeComponent.ts b/src/fabric/ScreenStackHeaderConfigNativeComponent.ts
+--- a/src/fabric/ScreenStackHeaderConfigNativeComponent.ts
++++ b/src/fabric/ScreenStackHeaderConfigNativeComponent.ts
+@@ -99,6 +99,7 @@ export interface NativeProps extends ViewProps {
+ export default codegenNativeComponent<NativeProps>(
+   'RNSScreenStackHeaderConfig',
+   {
+     interfaceOnly: true,
++    generateOptionalProperties: true,
+   },
+ ) as HostComponent<NativeProps>;
+diff --git a/common/cpp/react/renderer/components/rnscreens/RNSScreenShadowNode.cpp b/common/cpp/react/renderer/components/rnscreens/RNSScreenShadowNode.cpp
+--- a/common/cpp/react/renderer/components/rnscreens/RNSScreenShadowNode.cpp
++++ b/common/cpp/react/renderer/components/rnscreens/RNSScreenShadowNode.cpp
+@@ -122,7 +122,7 @@ void RNSScreenShadowNode::appendChild(
+           ? 0.f
+           : findHeaderHeight(
+                 headerProps.titleFontSize,
+-                headerProps.title.empty(),
++                !headerProps.title.has_value() || headerProps.title->empty(),
+                 applyTopInset)
+                 .value_or(0.f);

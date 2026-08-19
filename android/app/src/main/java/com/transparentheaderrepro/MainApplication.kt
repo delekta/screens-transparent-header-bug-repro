@@ -10,8 +10,8 @@ import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags
 import com.facebook.react.internal.featureflags.ReactNativeNewArchitectureFeatureFlagsDefaults
 
 /**
- * Set to false to confirm the control: without Props 2.0, a transparent
- * header paints correctly. The bug only appears when this is true.
+ * Props 2.0 (enablePropsUpdateReconciliationAndroid). false = control,
+ * transparent header works. true = the bug. Not default on RN 0.87.
  */
 private const val ENABLE_PROPS_2_0 = true
 
@@ -30,24 +30,16 @@ class MainApplication : Application(), ReactApplication {
 
   override fun onCreate() {
     super.onCreate()
-    // RN 0.87's loadReactNative() already calls FeatureFlags.override() for
-    // New Arch defaults. A second override() crashes, and override() before
-    // SoLoader.init() also crashes. Force-replace after load so Props 2.0 is
-    // on before any screen mounts.
     loadReactNative(this)
     ReactNativeFeatureFlags.dangerouslyForceOverride(
       object : ReactNativeNewArchitectureFeatureFlagsDefaults() {
         override fun enablePropsUpdateReconciliationAndroid(): Boolean = ENABLE_PROPS_2_0
-
-        override fun enableAccumulatedUpdatesInRawPropsAndroid(): Boolean = ENABLE_PROPS_2_0
       }
     )
     android.util.Log.i(
       "TransparentHeaderRepro",
-      "Props 2.0=" +
-        ReactNativeFeatureFlags.enablePropsUpdateReconciliationAndroid() +
-        " accumulated=" +
-        ReactNativeFeatureFlags.enableAccumulatedUpdatesInRawPropsAndroid(),
+      "enablePropsUpdateReconciliationAndroid=" +
+        ReactNativeFeatureFlags.enablePropsUpdateReconciliationAndroid(),
     )
   }
 }
