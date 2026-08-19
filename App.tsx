@@ -16,6 +16,10 @@ import {
 
 enableScreens();
 
+// true = one CREATE of a transparent + translucent header (no chips, no remount).
+// That is the real bug path. Chip remounts only stop 2–4 from being UPDATEs after red.
+const SINGLE_SCREEN_TEST = false;
+
 type ColorCase =
   | 'red'
   | 'transparent'
@@ -80,7 +84,34 @@ const CASES: Case[] = [
   },
 ];
 
-export default function App() {
+function SingleTransparentScreen() {
+  const processed = processColor('transparent');
+  return (
+    <ScreenStack style={styles.flex}>
+      <Screen activityState={2} style={[styles.screen, {backgroundColor: LIME}]}>
+        <ScreenStackHeaderConfig
+          title="Transparent header"
+          backgroundColor="transparent"
+          hideShadow
+          translucent
+        />
+        <StatusBar barStyle="dark-content" />
+        <View style={styles.body}>
+          <Text style={[styles.headline, {color: '#111111'}]}>
+            First mount only. Lime should show through the bar.
+          </Text>
+          <Text style={[styles.copy, {color: '#111111'}]}>
+            FAIL = leftover Material header. processColor={' '}
+            {String(processed)}
+            {processed === 0 ? ' (0)' : ''}
+          </Text>
+        </View>
+      </Screen>
+    </ScreenStack>
+  );
+}
+
+function ChipRepro() {
   const [colorCase, setColorCase] = useState<ColorCase>('red');
   const [headerColor, setHeaderColor] = useState('#FF0000');
   const [pageColor, setPageColor] = useState('#FF0000');
@@ -172,6 +203,17 @@ export default function App() {
       </View>
     </View>
   );
+}
+
+export default function App() {
+  if (SINGLE_SCREEN_TEST) {
+    return (
+      <View style={styles.root}>
+        <SingleTransparentScreen />
+      </View>
+    );
+  }
+  return <ChipRepro />;
 }
 
 const styles = StyleSheet.create({
